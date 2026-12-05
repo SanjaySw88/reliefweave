@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoleRoute } from './components/navigation/ProtectedRoleRoute';
 import { AuthProvider } from './hooks/useAuth';
 import { ThemeProvider } from './hooks/useTheme';
@@ -14,6 +14,7 @@ import { SuspendedAccountPage } from './pages/auth/SuspendedAccountPage';
 import { BeneficiaryDashboardPage } from './pages/beneficiary/BeneficiaryDashboardPage';
 import { ProviderDashboardPage } from './pages/provider/ProviderDashboardPage';
 import { validateClientEnv } from './utils/env';
+import { shouldUseHashRouter } from './utils/hosting';
 
 function AppRoutes() {
   return (
@@ -61,6 +62,7 @@ function AppRoutes() {
 
 export default function App() {
   const envValidation = validateClientEnv();
+  const Router = shouldUseHashRouter() ? HashRouter : BrowserRouter;
 
   return (
     <ThemeProvider>
@@ -68,9 +70,9 @@ export default function App() {
         <SupabaseSetupPage validation={envValidation} />
       ) : (
         <AuthProvider>
-          <BrowserRouter>
+          <Router>
             <AppRoutes />
-          </BrowserRouter>
+          </Router>
         </AuthProvider>
       )}
     </ThemeProvider>

@@ -1,6 +1,7 @@
 import { Database, KeyRound, RefreshCw, Terminal } from 'lucide-react';
 import { AlertBanner } from '../../components/common/AlertBanner';
 import type { EnvValidationResult } from '../../utils/env';
+import { isStaticOnlyHost } from '../../utils/hosting';
 import { AuthLayout } from './AuthLayout';
 
 interface SupabaseSetupPageProps {
@@ -8,6 +9,8 @@ interface SupabaseSetupPageProps {
 }
 
 export function SupabaseSetupPage({ validation }: SupabaseSetupPageProps) {
+  const staticHost = isStaticOnlyHost();
+
   const handleReload = () => {
     window.location.reload();
   };
@@ -25,6 +28,14 @@ export function SupabaseSetupPage({ validation }: SupabaseSetupPageProps) {
             required environment variables below, then reload this page to open the sign-in portal.
           </p>
         </div>
+
+        {staticHost && (
+          <AlertBanner variant="warning" title="Static-only host detected — backend is not connected">
+            This deployment appears to be running on a static-only host (such as GitHub Pages).
+            The RELIEFWEAVE <code className="font-mono font-semibold">/api</code> server endpoints
+            require a server host such as Vercel or Node.js to operate.
+          </AlertBanner>
+        )}
 
         <AlertBanner variant="warning" title="Missing or invalid client configuration">
           {validation.missingVars.length > 0 ? (

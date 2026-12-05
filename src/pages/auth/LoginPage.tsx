@@ -7,6 +7,11 @@ import { SignUpForm } from '../../components/forms/SignUpForm';
 import { useAuth } from '../../hooks/useAuth';
 import { BRAND } from '../../styles/tokens';
 import type { PublicRegistrableRole, UserRole } from '../../types/auth';
+import {
+  checkBackendConnection,
+  isStaticOnlyHost,
+  type BackendConnectionStatus,
+} from '../../utils/hosting';
 import { getDashboardPathForRole, ROLE_CARDS } from '../../utils/roles';
 import { AuthLayout } from './AuthLayout';
 
@@ -33,6 +38,28 @@ export function LoginPage() {
   const [bannerError, setBannerError] = useState<string | null>(
     locationState?.authError ?? null
   );
+  const [backendStatus, setBackendStatus] = useState<BackendConnectionStatus | null>(() =>
+    isStaticOnlyHost()
+      ? {
+          connected: false,
+          isStaticOnlyHost: true,
+          reason:
+            'This site is running on a static-only host, which cannot run the /api server functions.',
+        }
+      : null
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    checkBackendConnection().then((status) => {
+      if (!cancelled) {
+        setBackendStatus(status);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (state.status === 'authenticated' && state.profile) {
@@ -72,6 +99,21 @@ export function LoginPage() {
             enforced from your verified database profile.
           </p>
         </div>
+
+        {backendStatus && !backendStatus.connected && (
+          <AlertBanner variant="warning" title="Backend is not connected">
+            <div className="space-y-1">
+              <p>
+                {backendStatus.isStaticOnlyHost
+                  ? 'This deployment is running on a static-only host (such as GitHub Pages). The RELIEFWEAVE /api server endpoints require a server host like Vercel or Node.js, so actions that depend on /api will not work here.'
+                  : 'The RELIEFWEAVE /api backend is currently not reachable from this page.'}
+              </p>
+              {backendStatus.reason && (
+                <p className="text-xs opacity-90">{backendStatus.reason}</p>
+              )}
+            </div>
+          </AlertBanner>
+        )}
 
         {state.status === 'session_expired' && state.errorMessage && (
           <AlertBanner
