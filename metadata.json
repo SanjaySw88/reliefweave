@@ -1,0 +1,6 @@
+{
+  "name": "RELIEFWEAVE",
+  "description": "Together, Weaving Hope. Disaster relief coordination platform connecting administrators, relief supply providers, and beneficiaries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RELIEFWEAVE — Together, Weaving Hope.</title>
+    <meta
+      name="description"
+      content="Together, Weaving Hope. Disaster relief coordination platform connecting administrators, relief supply providers, and beneficiaries."
+    />
+    <meta property="og:title" content="RELIEFWEAVE — Together, Weaving Hope." />
+    <meta
+      property="og:description"
+      content="Together, Weaving Hope. Disaster relief coordination platform connecting administrators, relief supply providers, and beneficiaries."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var key = 'reliefweave-theme';
+          var stored = window.localStorage.getItem(key);
+          var pref = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = pref === 'system' ? (prefersDark ? 'dark' : 'light') : pref;
+          var root = document.documentElement;
+          if (resolved === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          root.dataset.theme = resolved;
+          root.style.colorScheme = resolved;
+        } catch (_e) {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.dataset.theme = 'light';
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-rw-bg text-rw-text antialiased selection:bg-rw-accent/20 selection:text-rw-text">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
