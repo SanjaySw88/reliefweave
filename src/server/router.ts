@@ -55,13 +55,32 @@ export const API_ROUTE_HANDLERS: Readonly<Record<string, ApiHandler>> = {
   'admin/operations': adminOperationsHandler,
 };
 
+const ROUTER_PLACEHOLDER_PATHS = new Set(['[...route]', 'index']);
+
+function extractPathname(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return '';
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      return new URL(trimmed).pathname;
+    } catch {
+      return trimmed.split('?')[0]?.split('#')[0] ?? '';
+    }
+  }
+
+  return trimmed.split('?')[0]?.split('#')[0] ?? '';
+}
+
 function normalizePath(raw: string): string {
-  const withoutQuery = raw.split('?')[0]?.split('#')[0] ?? '';
-  let decoded = withoutQuery;
+  const pathname = extractPathname(raw);
+  let decoded = pathname;
   try {
-    decoded = decodeURIComponent(withoutQuery);
+    decoded = decodeURIComponent(pathname);
   } catch {
-    decoded = withoutQuery;
+    decoded = pathname;
   }
 
   const collapsed = decoded.replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '');
@@ -74,21 +93,71 @@ function normalizePath(raw: string): string {
   return collapsed;
 }
 
+function normalizeQueryRouteValue(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) {
+    const joined = value
+      .map((segment) => segment.trim())
+      .filter((segment) => segment.length > 0)
+      .join('/');
+    return joined ? normalizePath(joined) : '';
+  }
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return normalizePath(value);
+  }
+  return '';
+}
+
+function isUsableRoutePath(candidate: string): boolean {
+  return candidate.length > 0 && !ROUTER_PLACEHOLDER_PATHS.has(candidate);
+}
+
+function extractRouteFromQueryString(rawUrl: string): string {
+  if (!rawUrl.includes('?')) {
+    return '';
+  }
+  try {
+    const parsed = new URL(rawUrl, 'http://localhost');
+    const routeValues = parsed.searchParams.getAll('route');
+    const fromRoute = normalizeQueryRouteValue(routeValues);
+    if (isUsableRoutePath(fromRoute)) {
+      return fromRoute;
+    }
+
+    const catchAllValues = parsed.searchParams.getAll('...route');
+    const fromCatchAll = normalizeQueryRouteValue(catchAllValues);
+    if (isUsableRoutePath(fromCatchAll)) {
+      return fromCatchAll;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
 export function extractApiRoutePath(req: ApiRequest): string {
   const rawUrl = req.originalUrl || req.url;
   if (typeof rawUrl === 'string' && rawUrl.trim().length > 0) {
     const fromUrl = normalizePath(rawUrl);
-    if (fromUrl && fromUrl !== '[...route]') {
+    if (isUsableRoutePath(fromUrl)) {
       return fromUrl;
     }
   }
 
-  const routeParam = req.query?.route ?? req.query?.['...route'];
-  if (Array.isArray(routeParam)) {
-    return normalizePath(routeParam.join('/'));
+  const fromQueryRoute = normalizeQueryRouteValue(req.query?.route);
+  if (isUsableRoutePath(fromQueryRoute)) {
+    return fromQueryRoute;
   }
-  if (typeof routeParam === 'string') {
-    return normalizePath(routeParam);
+
+  const fromQueryCatchAll = normalizeQueryRouteValue(req.query?.['...route']);
+  if (isUsableRoutePath(fromQueryCatchAll)) {
+    return fromQueryCatchAll;
+  }
+
+  if (typeof rawUrl === 'string' && rawUrl.trim().length > 0) {
+    const fromRawQuery = extractRouteFromQueryString(rawUrl);
+    if (isUsableRoutePath(fromRawQuery)) {
+      return fromRawQuery;
+    }
   }
 
   return '';
@@ -101,6 +170,7 @@ export async function routeApiRequest(req: ApiRequest, res: ApiResponse): Promis
     : undefined;
 
   if (!handler) {
+    res.setHeader('Cache-Control', 'no-store');
     res.status(404).json({ error: 'API route not found.' });
     return;
   }
