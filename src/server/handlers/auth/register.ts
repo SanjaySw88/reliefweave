@@ -1,9 +1,9 @@
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { getSupabaseAdminClient } from '../_lib/supabaseAdmin.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { getSupabaseAdminClient } from '../_lib/supabaseAdmin.js';
 import {
   extractFieldErrors,
   registrationSchema,
-} from '../../../utils/registrationValidation.ts';
+} from '../../../utils/registrationValidation.js';
 
 function resolveEmailRedirectUrl(): string | undefined {
   const appUrl = (process.env.APP_URL || '').trim();

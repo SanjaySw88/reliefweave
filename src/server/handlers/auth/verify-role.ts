@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { extractBearerToken, getSupabaseAdminClient } from '../_lib/supabaseAdmin.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { extractBearerToken, getSupabaseAdminClient } from '../_lib/supabaseAdmin.js';
 
 interface ProfileRow {
   id: string;

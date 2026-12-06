@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest } from './http.ts';
-import { extractBearerToken, getSupabaseAdminClient } from './supabaseAdmin.ts';
+import type { ApiRequest } from './http.js';
+import { extractBearerToken, getSupabaseAdminClient } from './supabaseAdmin.js';
 
 export type ServerUserRole = 'admin' | 'provider' | 'beneficiary';
 

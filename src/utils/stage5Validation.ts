@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { DeliveryStatus } from '../types/stage5';
+import type { DeliveryStatus } from '../types/stage5.js';
 
 const uuidSchema = z.string().uuid('A valid identifier is required.');
 

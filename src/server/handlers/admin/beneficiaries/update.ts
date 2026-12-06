@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../../_lib/http.ts';
-import { authenticateApiRequest } from '../../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../../_lib/http.js';
+import { authenticateApiRequest } from '../../_lib/authGuard.js';
 import {
   beneficiaryVerificationUpdateSchema,
   extractDirectoryFieldErrors,
-} from '../../../../utils/profileValidation.ts';
-import type { VerificationStatus } from '../../../../types/directory.ts';
+} from '../../../../utils/profileValidation.js';
+import type { VerificationStatus } from '../../../../types/directory.js';
 
 interface ExistingBeneficiaryRow {
   id: string;

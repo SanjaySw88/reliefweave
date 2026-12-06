@@ -1,17 +1,17 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { authenticateApiRequest } from '../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { authenticateApiRequest } from '../_lib/authGuard.js';
 import {
   hydrateDeliveries,
   hydrateReadyOrders,
   type RawDeliveryRow,
   type RawOrderRow,
-} from '../_lib/deliveryHydration.ts';
-import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
+} from '../_lib/deliveryHydration.js';
+import { extractFieldErrors } from '../../../utils/registrationValidation.js';
 import {
   createDeliverySchema,
   updateDeliveryStatusSchema,
-} from '../../../utils/stage5Validation.ts';
+} from '../../../utils/stage5Validation.js';
 
 interface ProviderIdRow {
   id: string;

@@ -1,4 +1,4 @@
-import type { OrderStatus } from './stage4';
+import type { OrderStatus } from './stage4.js';
 
 export type DeliveryStatus =
   | 'scheduled'

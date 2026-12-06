@@ -1,14 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../../_lib/http.ts';
-import { authenticateApiRequest } from '../../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../../_lib/http.js';
+import { authenticateApiRequest } from '../../_lib/authGuard.js';
 import {
   extractDirectoryFieldErrors,
   providerStatusUpdateSchema,
-} from '../../../../utils/profileValidation.ts';
+} from '../../../../utils/profileValidation.js';
 import type {
   ProviderAvailabilityStatus,
   VerificationStatus,
-} from '../../../../types/directory.ts';
+} from '../../../../types/directory.js';
 
 interface ExistingProviderRow {
   id: string;

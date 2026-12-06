@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { authenticateApiRequest, readQueryString } from '../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { authenticateApiRequest, readQueryString } from '../_lib/authGuard.js';
 import type {
   AdminInventoryPayload,
   AdminInventoryResourceTotal,
   AdminInventoryRow,
-} from '../../../types/directory.ts';
+} from '../../../types/directory.js';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

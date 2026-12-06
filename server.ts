@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import type { ApiRequest, ApiResponse } from './src/server/handlers/_lib/http.ts';
-import { routeApiRequest } from './src/server/router.ts';
+import type { ApiRequest, ApiResponse } from './src/server/handlers/_lib/http.js';
+import { routeApiRequest } from './src/server/router.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

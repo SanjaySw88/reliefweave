@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from './_lib/http.ts';
+import type { ApiRequest, ApiResponse } from './_lib/http.js';
 
 export default function handler(req: ApiRequest, res: ApiResponse): void {
   if (req.method !== 'GET') {

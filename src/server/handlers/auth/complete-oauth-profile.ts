@@ -1,9 +1,9 @@
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { extractBearerToken, getSupabaseAdminClient } from '../_lib/supabaseAdmin.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { extractBearerToken, getSupabaseAdminClient } from '../_lib/supabaseAdmin.js';
 import {
   completeOAuthProfileSchema,
   extractFieldErrors,
-} from '../../../utils/registrationValidation.ts';
+} from '../../../utils/registrationValidation.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   res.setHeader('Cache-Control', 'no-store');

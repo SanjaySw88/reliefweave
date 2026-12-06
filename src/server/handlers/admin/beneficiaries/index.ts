@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../../_lib/http.ts';
-import { authenticateApiRequest, readQueryString } from '../../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../../_lib/http.js';
+import { authenticateApiRequest, readQueryString } from '../../_lib/authGuard.js';
 import type {
   AdminBeneficiariesPayload,
   AdminBeneficiaryRow,
   VerificationStatus,
-} from '../../../../types/directory.ts';
+} from '../../../../types/directory.js';
 
 interface BeneficiaryDbRow {
   id: string;

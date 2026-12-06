@@ -1,16 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { authenticateApiRequest } from '../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { authenticateApiRequest } from '../_lib/authGuard.js';
 import type {
   AdminAnalyticsPayload,
   AnalyticsAuditEntry,
   AnalyticsProviderPerformance,
   AnalyticsResourceBreakdown,
-} from '../../../types/stage5.ts';
+} from '../../../types/stage5.js';
 import {
   computeAverageDeliveryHours,
   computePercentage,
-} from '../../../utils/stage5Validation.ts';
+} from '../../../utils/stage5Validation.js';
 
 interface RequestRow {
   id: string;

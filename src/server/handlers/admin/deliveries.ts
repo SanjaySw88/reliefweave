@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
-import { authenticateApiRequest, readQueryString } from '../_lib/authGuard.ts';
+import type { ApiRequest, ApiResponse } from '../_lib/http.js';
+import { authenticateApiRequest, readQueryString } from '../_lib/authGuard.js';
 import {
   hydrateDeliveries,
   hydrateReadyOrders,
   type RawDeliveryRow,
   type RawOrderRow,
-} from '../_lib/deliveryHydration.ts';
+} from '../_lib/deliveryHydration.js';
 
 const VALID_DELIVERY_STATUSES = new Set([
   'scheduled',

@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../src/server/handlers/_lib/http.ts';
-import { routeApiRequest } from '../src/server/router.ts';
+import type { ApiRequest, ApiResponse } from '../src/server/handlers/_lib/http.js';
+import { routeApiRequest } from '../src/server/router.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {
