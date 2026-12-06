@@ -1,6 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { BRAND } from '../../styles/tokens';
+import { toErrorMessage } from '../../utils/errorMessage';
+
+const FALLBACK_BOUNDARY_MESSAGE = 'An unexpected application error occurred.';
 
 interface RootErrorBoundaryProps {
   children: ReactNode;
@@ -18,13 +21,9 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
   };
 
   public static getDerivedStateFromError(error: unknown): RootErrorBoundaryState {
-    const message =
-      error instanceof Error && error.message.trim().length > 0
-        ? error.message
-        : 'An unexpected application error occurred.';
     return {
       hasError: true,
-      errorMessage: message,
+      errorMessage: toErrorMessage(error, FALLBACK_BOUNDARY_MESSAGE),
     };
   }
 
@@ -46,6 +45,8 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
     if (!this.state.hasError) {
       return this.props.children;
     }
+
+    const safeMessage = toErrorMessage(this.state.errorMessage, FALLBACK_BOUNDARY_MESSAGE);
 
     return (
       <div className="min-h-dvh w-full bg-rw-bg text-rw-text flex items-center justify-center p-4 sm:p-6">
@@ -73,7 +74,7 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
           </p>
 
           <div className="rounded-lg border border-rw-danger-border bg-rw-danger-bg px-4 py-3 text-sm text-rw-danger break-words font-mono">
-            {this.state.errorMessage}
+            {safeMessage}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-1">

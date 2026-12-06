@@ -18,6 +18,7 @@ import type {
   ProviderInventoryItemView,
   ResourceCatalogItem,
 } from '../../types/stage3';
+import { sanitizeFieldErrors, toErrorMessage } from '../../utils/errorMessage';
 import { formatDateTime, INVENTORY_TX_LABELS } from '../../utils/stage3Formatting';
 import { addStockSchema } from '../../utils/stage3Validation';
 
@@ -55,7 +56,7 @@ export function ProviderInventoryView() {
 
     const result = await fetchProviderInventory(accessToken);
     if (result.error || !result.data) {
-      setLoadError(result.error ?? 'Unable to load your inventory records.');
+      setLoadError(toErrorMessage(result.error, 'Unable to load your inventory records.'));
     } else {
       setProviderCode(result.data.providerCode);
       setInventory(result.data.inventory);
@@ -111,10 +112,11 @@ export function ProviderInventoryView() {
     setSubmitting(false);
 
     if (result.error || !result.data) {
-      if (result.fieldErrors) {
-        setFieldErrors(result.fieldErrors);
+      const safeFields = sanitizeFieldErrors(result.fieldErrors);
+      if (safeFields) {
+        setFieldErrors(safeFields);
       }
-      setFormError(result.error ?? 'Unable to record stock addition.');
+      setFormError(toErrorMessage(result.error, 'Unable to record stock addition.'));
       return;
     }
 
@@ -336,7 +338,7 @@ export function ProviderInventoryView() {
         )}
 
         {/* Current Inventory Tab */}
-        {!loading && activeTab === 'stock' && (
+        {!loading && activeTab === 'stock' && !(loadError && inventory.length === 0) && (
           <section
             aria-label="Current stock quantities"
             className="rounded-xl border border-rw-border bg-rw-surface overflow-hidden"
@@ -397,7 +399,7 @@ export function ProviderInventoryView() {
         )}
 
         {/* Inventory Transaction History Tab */}
-        {!loading && activeTab === 'history' && (
+        {!loading && activeTab === 'history' && !(loadError && transactions.length === 0) && (
           <section
             aria-label="Inventory transaction history"
             className="rounded-xl border border-rw-border bg-rw-surface overflow-hidden"

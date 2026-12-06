@@ -6,6 +6,7 @@ import {
   updateAdminBeneficiaryVerification,
 } from '../../services/directory/directoryService';
 import type { AdminBeneficiaryRow, VerificationStatus } from '../../types/directory';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 export function AdminBeneficiariesView() {
   const { state } = useAuth();
@@ -28,7 +29,7 @@ export function AdminBeneficiariesView() {
       setError(null);
       const res = await fetchAdminBeneficiaries(accessToken, query);
       if (res.error || !res.data) {
-        setError(res.error ?? 'Unable to load beneficiaries.');
+        setError(toErrorMessage(res.error, 'Unable to load beneficiaries.'));
       } else {
         setRows(res.data.beneficiaries);
         setTotalCount(res.data.totalCount);
@@ -71,7 +72,7 @@ export function AdminBeneficiariesView() {
     });
 
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to update beneficiary verification status.');
+      setError(toErrorMessage(res.error, 'Unable to update beneficiary verification status.'));
     } else {
       const updated = res.data.beneficiary;
       setRows((prev) =>
@@ -188,7 +189,7 @@ export function AdminBeneficiariesView() {
           <p className="text-base sm:text-sm text-rw-text-secondary py-6">
             Loading beneficiaries…
           </p>
-        ) : rows.length === 0 ? (
+        ) : error && rows.length === 0 ? null : rows.length === 0 ? (
           <div className="rounded-lg border border-rw-border bg-rw-bg p-8 text-center space-y-2">
             <Users className="h-8 w-8 mx-auto text-rw-text-secondary/70" aria-hidden="true" />
             <p className="font-medium text-rw-text">

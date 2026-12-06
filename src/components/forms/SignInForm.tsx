@@ -5,6 +5,7 @@ import { AlertBanner } from '../common/AlertBanner';
 import { PasswordInput } from './PasswordInput';
 import { signInWithEmailPassword } from '../../services/auth/authService';
 import type { UserRole } from '../../types/auth';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { ROLE_LABELS } from '../../utils/roles';
 
 interface SignInFormProps {
@@ -31,10 +32,14 @@ export function SignInForm({ selectedRoleHint, onSuccess }: SignInFormProps) {
     try {
       const result = await signInWithEmailPassword(email, password);
       if (result.error) {
-        setErrorMessage(result.error);
+        setErrorMessage(
+          toErrorMessage(result.error, 'Unable to sign in. Please check your credentials.')
+        );
         return;
       }
       await onSuccess();
+    } catch (err) {
+      setErrorMessage(toErrorMessage(err, 'Unable to sign in. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

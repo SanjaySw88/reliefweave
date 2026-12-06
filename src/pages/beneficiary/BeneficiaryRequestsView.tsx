@@ -29,6 +29,7 @@ import type {
   ReliefRequestView,
   ResourceCatalogItem,
 } from '../../types/stage3';
+import { sanitizeFieldErrors, toErrorMessage } from '../../utils/errorMessage';
 import {
   formatDateTime,
   generateIdempotencyKey,
@@ -132,7 +133,7 @@ export function BeneficiaryRequestsView() {
     setListError(null);
     const result = await fetchBeneficiaryRequests(accessToken);
     if (result.error || !result.data) {
-      setListError(result.error ?? 'Unable to load your relief requests.');
+      setListError(toErrorMessage(result.error, 'Unable to load your relief requests.'));
     } else {
       setRequests(result.data.requests);
       if (result.data.beneficiaryCode) {
@@ -150,7 +151,7 @@ export function BeneficiaryRequestsView() {
     setResourceError(null);
     const result = await fetchActiveResources(accessToken);
     if (result.error || !result.data) {
-      setResourceError(result.error ?? 'Unable to load the relief supply catalogue.');
+      setResourceError(toErrorMessage(result.error, 'Unable to load the relief supply catalogue.'));
     } else {
       setResources(result.data.resources);
     }
@@ -310,13 +311,14 @@ export function BeneficiaryRequestsView() {
     setSubmitting(false);
 
     if (result.error || !result.data) {
-      if (result.fieldErrors) {
-        setFieldErrors(result.fieldErrors);
+      const safeFields = sanitizeFieldErrors(result.fieldErrors);
+      if (safeFields) {
+        setFieldErrors(safeFields);
       }
       setStepError(
         result.status === 409
           ? 'This relief request has already been submitted. Check My Requests to view its status.'
-          : (result.error ?? 'Unable to submit your relief request. Please try again.')
+          : toErrorMessage(result.error, 'Unable to submit your relief request. Please try again.')
       );
       return;
     }
@@ -942,6 +944,10 @@ export function BeneficiaryRequestsView() {
                     <div className="p-8 flex items-center justify-center gap-3 text-sm text-rw-text-secondary">
                       <Loader2 className="h-5 w-5 animate-spin text-rw-accent" aria-hidden="true" />
                       <span>Loading relief resources...</span>
+                    </div>
+                  ) : resourceError && resources.length === 0 ? null : resources.length === 0 ? (
+                    <div className="rounded-xl border border-rw-border bg-rw-bg p-6 text-center text-sm text-rw-text-secondary">
+                      No relief supplies are currently listed in the catalogue.
                     </div>
                   ) : (
                     <div className="divide-y divide-rw-border rounded-xl border border-rw-border overflow-hidden">

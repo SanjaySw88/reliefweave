@@ -10,57 +10,18 @@ import type {
   VerificationStatus,
 } from '../../types/directory';
 
-interface ErrorResponseShape {
-  error?: string;
-  fieldErrors?: Record<string, string>;
-  code?: string;
-}
+import { safeApiRequest } from '../apiClient';
 
 async function authenticatedDirectoryFetch<T>(
   url: string,
   accessToken: string,
   options?: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH'; body?: unknown }
 ): Promise<Stage3ApiResult<T>> {
-  try {
-    const method = options?.method ?? 'GET';
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: 'application/json',
-    };
-    if (options?.body !== undefined) {
-      headers['Content-Type'] = 'application/json';
-    }
-
-    const response = await fetch(url, {
-      method,
-      headers,
-      body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
-    });
-
-    const parsed = (await response.json().catch(() => ({}))) as T & ErrorResponseShape;
-
-    if (!response.ok) {
-      return {
-        data: null,
-        error: parsed.error ?? 'The request could not be completed. Please try again.',
-        fieldErrors: parsed.fieldErrors,
-        code: parsed.code,
-        status: response.status,
-      };
-    }
-
-    return {
-      data: parsed as T,
-      error: null,
-      status: response.status,
-    };
-  } catch {
-    return {
-      data: null,
-      error: 'Unable to reach the server. Check your connection and try again.',
-      status: 0,
-    };
-  }
+  return safeApiRequest<T>(url, {
+    method: options?.method ?? 'GET',
+    accessToken,
+    body: options?.body,
+  });
 }
 
 export async function fetchAdminBeneficiaries(

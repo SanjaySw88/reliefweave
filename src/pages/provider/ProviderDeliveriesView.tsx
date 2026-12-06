@@ -25,6 +25,7 @@ import type {
   DeliveryView,
   ReadyForDispatchOrderView,
 } from '../../types/stage5';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 type StatusFilter = 'all' | 'dispatched' | 'out_for_delivery' | 'delivered';
 
@@ -51,7 +52,7 @@ export function ProviderDeliveriesView() {
     setError(null);
     const res = await fetchProviderDeliveries(accessToken);
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load deliveries.');
+      setError(toErrorMessage(res.error, 'Unable to load deliveries.'));
     } else {
       setReadyOrders(res.data.readyOrders);
       setDeliveries(res.data.deliveries);
@@ -75,7 +76,7 @@ export function ProviderDeliveriesView() {
     });
 
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to dispatch delivery.');
+      setError(toErrorMessage(res.error, 'Unable to dispatch delivery.'));
     } else {
       setFeedback(
         `Delivery ${res.data.delivery.delivery_code} created and dispatched for order ${order.order_code}. Beneficiary and administrators have been notified.`
@@ -106,7 +107,7 @@ export function ProviderDeliveriesView() {
     });
 
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to update delivery status.');
+      setError(toErrorMessage(res.error, 'Unable to update delivery status.'));
     } else {
       if (nextStatus === 'out_for_delivery') {
         setFeedback(
@@ -231,7 +232,7 @@ export function ProviderDeliveriesView() {
 
         {loading && readyOrders.length === 0 ? (
           <p className="text-sm text-rw-text-secondary py-4">Loading ready orders…</p>
-        ) : readyOrders.length === 0 ? (
+        ) : error && readyOrders.length === 0 ? null : readyOrders.length === 0 ? (
           <p className="text-sm text-rw-text-secondary py-4">
             No orders are waiting for dispatch right now. Orders appear here once all contributor
             transfers are received in Handovers &amp; Receipts.
@@ -349,7 +350,7 @@ export function ProviderDeliveriesView() {
 
         {loading && deliveries.length === 0 ? (
           <p className="text-sm text-rw-text-secondary py-6">Loading deliveries…</p>
-        ) : filteredDeliveries.length === 0 ? (
+        ) : error && deliveries.length === 0 ? null : filteredDeliveries.length === 0 ? (
           <p className="text-sm text-rw-text-secondary py-6">
             No deliveries match this filter yet.
           </p>

@@ -1,3 +1,5 @@
+import { toErrorMessage } from './errorMessage';
+
 export interface LocationLike {
   hostname: string;
   protocol: string;
@@ -125,7 +127,8 @@ export async function checkBackendConnection(
       reason: null,
     };
   } catch (err) {
-    const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+    const extracted = toErrorMessage(err, 'Network error');
+    const detail = extracted && extracted !== 'Network error' ? ` (${extracted})` : '';
     return {
       connected: false,
       isStaticOnlyHost: false,

@@ -5,6 +5,7 @@ import { AlertBanner } from '../../components/common/AlertBanner';
 import { PasswordInput } from '../../components/forms/PasswordInput';
 import { signOutUser, updateUserPassword } from '../../services/auth/authService';
 import { getSupabaseClient } from '../../services/auth/supabaseClient';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { AuthLayout } from './AuthLayout';
 
 export function ResetPasswordPage() {
@@ -84,11 +85,15 @@ export function ResetPasswordPage() {
     try {
       const result = await updateUserPassword(newPassword);
       if (result.error) {
-        setErrorMessage(result.error);
+        setErrorMessage(
+          toErrorMessage(result.error, 'Unable to update your password. Please try again.')
+        );
         return;
       }
       await signOutUser();
       setIsUpdated(true);
+    } catch (err) {
+      setErrorMessage(toErrorMessage(err, 'Unable to update your password. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

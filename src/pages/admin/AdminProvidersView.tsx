@@ -10,6 +10,7 @@ import type {
   ProviderAvailabilityStatus,
   VerificationStatus,
 } from '../../types/directory';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 interface DraftStatus {
   verification_status: VerificationStatus;
@@ -33,7 +34,7 @@ export function AdminProvidersView() {
     setError(null);
     const res = await fetchAdminProviders(accessToken);
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load providers.');
+      setError(toErrorMessage(res.error, 'Unable to load providers.'));
     } else {
       setProviders(res.data.providers);
       const nextDrafts: Record<string, DraftStatus> = {};
@@ -74,7 +75,7 @@ export function AdminProvidersView() {
     });
 
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to update provider status.');
+      setError(toErrorMessage(res.error, 'Unable to update provider status.'));
     } else {
       const updated = res.data.provider;
       setProviders((prev) =>
@@ -142,7 +143,7 @@ export function AdminProvidersView() {
 
         {loading && providers.length === 0 ? (
           <p className="text-base sm:text-sm text-rw-text-secondary py-6">Loading providers…</p>
-        ) : providers.length === 0 ? (
+        ) : error && providers.length === 0 ? null : providers.length === 0 ? (
           <div className="rounded-lg border border-rw-border bg-rw-bg p-8 text-center space-y-2">
             <UserCheck className="h-8 w-8 mx-auto text-rw-text-secondary/70" aria-hidden="true" />
             <p className="font-medium text-rw-text">No registered providers yet.</p>

@@ -4,6 +4,7 @@ import { AlertBanner } from '../common/AlertBanner';
 import { PasswordInput } from './PasswordInput';
 import { signUpWithEmailPassword } from '../../services/auth/authService';
 import type { PublicRegistrableRole } from '../../types/auth';
+import { sanitizeFieldErrors, toErrorMessage } from '../../utils/errorMessage';
 import {
   extractFieldErrors,
   registrationSchema,
@@ -99,10 +100,13 @@ export function SignUpForm({
       const result = await signUpWithEmailPassword(payload);
 
       if (result.error) {
-        if (result.fieldErrors) {
-          setFieldErrors(result.fieldErrors);
+        const safeFields = sanitizeFieldErrors(result.fieldErrors);
+        if (safeFields) {
+          setFieldErrors(safeFields);
         }
-        setErrorMessage(result.error);
+        setErrorMessage(
+          toErrorMessage(result.error, 'Unable to complete registration. Please check your details.')
+        );
         return;
       }
 
@@ -111,6 +115,8 @@ export function SignUpForm({
         role,
         requiresEmailConfirmation: result.data?.requiresEmailConfirmation ?? true,
       });
+    } catch (err) {
+      setErrorMessage(toErrorMessage(err, 'Unable to complete registration. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -6,6 +6,7 @@ import { LoadingScreen } from '../../components/common/LoadingScreen';
 import { useAuth } from '../../hooks/useAuth';
 import { completeOAuthProfile } from '../../services/auth/authService';
 import type { PublicRegistrableRole } from '../../types/auth';
+import { sanitizeFieldErrors, toErrorMessage } from '../../utils/errorMessage';
 import {
   completeOAuthProfileSchema,
   extractFieldErrors,
@@ -107,10 +108,11 @@ export function CompleteProfilePage() {
       );
 
       if (result.error || !result.data) {
-        if (result.fieldErrors) {
-          setFieldErrors(result.fieldErrors);
+        const safeFields = sanitizeFieldErrors(result.fieldErrors);
+        if (safeFields) {
+          setFieldErrors(safeFields);
         }
-        setErrorMessage(result.error ?? 'Unable to complete your profile.');
+        setErrorMessage(toErrorMessage(result.error, 'Unable to complete your profile.'));
         return;
       }
 
@@ -119,6 +121,8 @@ export function CompleteProfilePage() {
         beneficiaryRecord: result.data.beneficiaryRecord,
       });
       navigate(getDashboardPathForRole(result.data.profile.role), { replace: true });
+    } catch (err) {
+      setErrorMessage(toErrorMessage(err, 'Unable to complete your profile.'));
     } finally {
       setIsSubmitting(false);
     }

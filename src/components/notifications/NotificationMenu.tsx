@@ -7,6 +7,7 @@ import {
   markNotificationRead,
 } from '../../services/stage5/stage5Service';
 import type { NotificationItemView } from '../../types/stage5';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 function formatRelativeTime(iso: string): string {
   const ts = Date.parse(iso);
@@ -37,7 +38,7 @@ export function NotificationMenu() {
     setError(null);
     const res = await fetchNotifications(accessToken);
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load notifications.');
+      setError(toErrorMessage(res.error, 'Unable to load notifications.'));
     } else {
       setItems(res.data.notifications);
       setUnreadCount(res.data.unreadCount);
@@ -89,7 +90,7 @@ export function NotificationMenu() {
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } else {
-      setError(res.error);
+      setError(toErrorMessage(res.error, 'Unable to mark notification as read.'));
     }
     setBusyId(null);
   };
@@ -103,7 +104,7 @@ export function NotificationMenu() {
       setItems((prev) => prev.map((item) => ({ ...item, is_read: true, read_at: item.read_at ?? now })));
       setUnreadCount(0);
     } else {
-      setError(res.error);
+      setError(toErrorMessage(res.error, 'Unable to mark notifications as read.'));
     }
     setBusyId(null);
   };

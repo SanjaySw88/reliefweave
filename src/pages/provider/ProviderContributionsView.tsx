@@ -15,6 +15,7 @@ import {
   fetchProviderContributions,
 } from '../../services/stage4/stage4Service';
 import type { OrderStatus, StockTransferView, TransferStatus } from '../../types/stage4';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { formatDateTime } from '../../utils/stage3Formatting';
 
 type ContributionTab = 'outgoing' | 'incoming';
@@ -62,7 +63,9 @@ export function ProviderContributionsView() {
 
     const result = await fetchProviderContributions(accessToken);
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to load your handovers and receipts.');
+      setErrorMessage(
+        toErrorMessage(result.error, 'Unable to load your handovers and receipts.')
+      );
     } else {
       setProviderCode(result.data.providerCode);
       setOutgoingHandovers(result.data.outgoingHandovers);
@@ -90,7 +93,7 @@ export function ProviderContributionsView() {
     setBusyTransferId(null);
 
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to confirm handover.');
+      setErrorMessage(toErrorMessage(result.error, 'Unable to confirm handover.'));
       return;
     }
 
@@ -115,7 +118,7 @@ export function ProviderContributionsView() {
     setBusyTransferId(null);
 
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to confirm receipt.');
+      setErrorMessage(toErrorMessage(result.error, 'Unable to confirm receipt.'));
       return;
     }
 
@@ -219,7 +222,7 @@ export function ProviderContributionsView() {
           <Loader2 className="h-5 w-5 animate-spin text-rw-accent" aria-hidden="true" />
           <span>Loading transfer assignments...</span>
         </div>
-      ) : activeList.length === 0 ? (
+      ) : errorMessage && activeList.length === 0 ? null : activeList.length === 0 ? (
         <div className="rounded-xl border border-rw-border bg-rw-surface p-8 text-center space-y-1.5">
           <p className="font-heading text-base font-semibold text-rw-text">
             {activeTab === 'outgoing'

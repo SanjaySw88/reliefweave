@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { AlertBanner } from '../../components/common/AlertBanner';
 import { requestPasswordResetEmail } from '../../services/auth/authService';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { AuthLayout } from './AuthLayout';
 
 export function ForgotPasswordPage() {
@@ -24,10 +25,12 @@ export function ForgotPasswordPage() {
     try {
       const result = await requestPasswordResetEmail(email);
       if (result.error) {
-        setErrorMessage(result.error);
+        setErrorMessage(toErrorMessage(result.error, 'Unable to send reset link. Please try again.'));
         return;
       }
       setSubmitted(true);
+    } catch (err) {
+      setErrorMessage(toErrorMessage(err, 'Unable to send reset link. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

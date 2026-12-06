@@ -26,6 +26,7 @@ import type {
   ReliefRequestStatus,
   ReliefRequestView,
 } from '../../types/stage3';
+import { toErrorMessage } from '../../utils/errorMessage';
 import {
   AUDIT_ACTION_LABELS,
   formatDateTime,
@@ -111,7 +112,7 @@ export function AdminRequestsView() {
       search: searchInput,
     });
     if (result.error || !result.data) {
-      setListError(result.error ?? 'Unable to load relief requests.');
+      setListError(toErrorMessage(result.error, 'Unable to load relief requests.'));
     } else {
       setRequests(result.data.requests);
     }
@@ -131,7 +132,7 @@ export function AdminRequestsView() {
       setDetailError(null);
       const result = await fetchAdminRequestDetail(accessToken, requestId);
       if (result.error || !result.data) {
-        setDetailError(result.error ?? 'Unable to load relief request details.');
+        setDetailError(toErrorMessage(result.error, 'Unable to load relief request details.'));
       } else {
         setDetailRequest(result.data.request);
         setAuditLogs(result.data.auditLogs);
@@ -187,7 +188,7 @@ export function AdminRequestsView() {
     setSubmittingDecision(null);
 
     if (result.error || !result.data) {
-      setReviewError(result.error ?? 'Unable to save review decision.');
+      setReviewError(toErrorMessage(result.error, 'Unable to save review decision.'));
       return;
     }
 
@@ -237,7 +238,7 @@ export function AdminRequestsView() {
     setSubmittingAdjust(false);
 
     if (result.error || !result.data) {
-      setAdjustError(result.error ?? 'Unable to adjust item quantity.');
+      setAdjustError(toErrorMessage(result.error, 'Unable to adjust item quantity.'));
       return;
     }
 
@@ -301,6 +302,12 @@ export function AdminRequestsView() {
           <div className="rounded-xl border border-rw-border bg-rw-surface p-8 flex items-center justify-center gap-3 text-sm text-rw-text-secondary">
             <Loader2 className="h-5 w-5 animate-spin text-rw-accent" aria-hidden="true" />
             <span>Loading request details...</span>
+          </div>
+        )}
+
+        {!loadingDetail && !detailError && !detailRequest && (
+          <div className="rounded-xl border border-rw-border bg-rw-surface p-8 text-center text-sm text-rw-text-secondary">
+            This relief request could not be found.
           </div>
         )}
 
@@ -790,7 +797,7 @@ export function AdminRequestsView() {
           <Loader2 className="h-5 w-5 animate-spin text-rw-accent" aria-hidden="true" />
           <span>Loading relief requests...</span>
         </div>
-      ) : requests.length === 0 ? (
+      ) : listError && requests.length === 0 ? null : requests.length === 0 ? (
         <div className="rounded-xl border border-rw-border bg-rw-surface p-8 text-center space-y-1.5">
           <p className="font-heading text-base font-semibold text-rw-text">
             No relief requests match the current filters

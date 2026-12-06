@@ -3,6 +3,7 @@ import { AlertCircle, Boxes, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { fetchAdminInventory } from '../../services/directory/directoryService';
 import type { AdminInventoryPayload } from '../../types/directory';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 export function AdminInventoryView() {
   const { state } = useAuth();
@@ -20,7 +21,7 @@ export function AdminInventoryView() {
       setError(null);
       const res = await fetchAdminInventory(accessToken, resourceFilter || undefined);
       if (res.error || !res.data) {
-        setError(res.error ?? 'Unable to load network inventory.');
+        setError(toErrorMessage(res.error, 'Unable to load network inventory.'));
       } else {
         setData(res.data);
       }
@@ -176,7 +177,7 @@ export function AdminInventoryView() {
           <p className="text-base sm:text-sm text-rw-text-secondary py-6">
             Loading provider stock records…
           </p>
-        ) : rows.length === 0 ? (
+        ) : error && rows.length === 0 ? null : rows.length === 0 ? (
           <div className="rounded-lg border border-rw-border bg-rw-bg p-8 text-center space-y-2">
             <Boxes className="h-8 w-8 mx-auto text-rw-text-secondary/70" aria-hidden="true" />
             <p className="font-medium text-rw-text">

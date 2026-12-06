@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { formatDateTime } from '../../components/deliveries/DeliveryProgressBar';
 import { fetchAdminAnalytics } from '../../services/stage5/stage5Service';
 import type { AdminAnalyticsPayload } from '../../types/stage5';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 function formatStatusLabel(raw: string): string {
   return raw
@@ -26,7 +27,7 @@ export function AdminAnalyticsView() {
     setError(null);
     const res = await fetchAdminAnalytics(accessToken);
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load operational analytics.');
+      setError(toErrorMessage(res.error, 'Unable to load operational analytics.'));
     } else {
       setData(res.data);
     }
@@ -128,6 +129,10 @@ export function AdminAnalyticsView() {
               </p>
             </div>
           </div>
+        ) : !error ? (
+          <p className="text-base sm:text-sm text-rw-text-secondary py-4">
+            No operational analytics data is available yet.
+          </p>
         ) : null}
       </section>
 

@@ -11,7 +11,9 @@ import {
   registrationSchema,
   type FieldErrorMap,
 } from '../../utils/registrationValidation';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { isPublicRegistrableRole } from '../../utils/roles';
+import { ApiClientError, apiRequest } from '../apiClient';
 import { getSupabaseClient } from './supabaseClient';
 
 export interface AuthActionResult<T = undefined> {
@@ -54,53 +56,53 @@ export async function fetchVerifiedProfile(
   userId: string
 ): Promise<AuthActionResult<VerifiedProfileResponse>> {
   try {
-    const response = await fetch('/api/auth/me', {
+    const payload = await apiRequest<{
+      profile: UserProfile | null;
+      providerRecord?: ProviderRecord | null;
+      beneficiaryRecord?: BeneficiaryRecord | null;
+      needsProfile: boolean;
+      oauthUser?: {
+        email: string;
+        fullName: string;
+        avatarUrl: string | null;
+      };
+    }>('/api/auth/me', {
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: 'application/json',
-      },
+      accessToken,
+      fallbackError: 'Unable to verify your account role right now. Please try again.',
     });
 
-    if (response.ok) {
-      const payload = (await response.json()) as {
-        profile: UserProfile | null;
-        providerRecord?: ProviderRecord | null;
-        beneficiaryRecord?: BeneficiaryRecord | null;
-        needsProfile: boolean;
-        oauthUser?: {
-          email: string;
-          fullName: string;
-          avatarUrl: string | null;
+    return {
+      data: {
+        profile: payload.profile,
+        providerRecord: payload.providerRecord ?? null,
+        beneficiaryRecord: payload.beneficiaryRecord ?? null,
+        needsProfile: payload.needsProfile,
+        oauthDefaults: payload.oauthUser
+          ? {
+              fullName: payload.oauthUser.fullName,
+              email: payload.oauthUser.email,
+              avatarUrl: payload.oauthUser.avatarUrl,
+            }
+          : undefined,
+      },
+      error: null,
+    };
+  } catch (err) {
+    if (err instanceof ApiClientError) {
+      if (err.status === 401) {
+        return { error: 'SESSION_EXPIRED' };
+      }
+      if (err.status !== 0 && err.status !== 503 && err.status !== 404) {
+        return {
+          error: toErrorMessage(
+            err,
+            'Unable to verify your account role right now. Please try again.'
+          ),
         };
-      };
-      return {
-        data: {
-          profile: payload.profile,
-          providerRecord: payload.providerRecord ?? null,
-          beneficiaryRecord: payload.beneficiaryRecord ?? null,
-          needsProfile: payload.needsProfile,
-          oauthDefaults: payload.oauthUser
-            ? {
-                fullName: payload.oauthUser.fullName,
-                email: payload.oauthUser.email,
-                avatarUrl: payload.oauthUser.avatarUrl,
-              }
-            : undefined,
-        },
-        error: null,
-      };
+      }
     }
-
-    if (response.status === 401) {
-      return { error: 'SESSION_EXPIRED' };
-    }
-
-    if (response.status !== 503 && response.status !== 404) {
-      return { error: 'Unable to verify your account role right now. Please try again.' };
-    }
-  } catch {
-    // Network error reaching /api — fall through to Supabase RLS-verified query
+    // Network error or 404/503 reaching /api — fall through to Supabase RLS-verified query
   }
 
   const supabase = requireClient();
@@ -243,39 +245,35 @@ export async function signUpWithEmailPassword(
 
   // Prefer server-side validated /api/auth/register endpoint
   try {
-    const response = await fetch('/api/auth/register', {
+    const json = await apiRequest<{
+      registered: boolean;
+      requiresEmailConfirmation: boolean;
+    }>('/api/auth/register', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(valid),
+      body: valid,
+      fallbackError: 'Unable to complete registration. Please check your details.',
     });
-
-    if (response.ok) {
-      const json = (await response.json()) as {
-        registered: boolean;
-        requiresEmailConfirmation: boolean;
-      };
+    return {
+      data: {
+        requiresEmailConfirmation: json.requiresEmailConfirmation,
+      },
+      error: null,
+    };
+  } catch (err) {
+    if (
+      err instanceof ApiClientError &&
+      err.status !== 0 &&
+      err.status !== 503 &&
+      err.status !== 404
+    ) {
       return {
-        data: {
-          requiresEmailConfirmation: json.requiresEmailConfirmation,
-        },
-        error: null,
+        error: toErrorMessage(
+          err,
+          'Unable to complete registration. Please check your details.'
+        ),
+        fieldErrors: err.fieldErrors,
       };
     }
-
-    if (response.status !== 503 && response.status !== 404) {
-      const errBody = (await response.json().catch(() => null)) as {
-        error?: string;
-        fieldErrors?: FieldErrorMap;
-      } | null;
-      return {
-        error: errBody?.error ?? 'Unable to complete registration. Please check your details.',
-        fieldErrors: errBody?.fieldErrors,
-      };
-    }
-  } catch {
     // Fall back to direct Supabase Auth signup only if /api is unreachable
   }
 
@@ -372,43 +370,36 @@ export async function completeOAuthProfile(
   const valid = validation.data;
 
   try {
-    const response = await fetch('/api/auth/complete-oauth-profile', {
+    const json = await apiRequest<{
+      profile: UserProfile;
+      providerRecord?: ProviderRecord | null;
+      beneficiaryRecord?: BeneficiaryRecord | null;
+    }>('/api/auth/complete-oauth-profile', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(valid),
+      accessToken,
+      body: valid,
+      fallbackError: 'Unable to complete your registration.',
     });
-
-    if (response.ok) {
-      const json = (await response.json()) as {
-        profile: UserProfile;
-        providerRecord?: ProviderRecord | null;
-        beneficiaryRecord?: BeneficiaryRecord | null;
-      };
+    return {
+      data: {
+        profile: json.profile,
+        providerRecord: json.providerRecord ?? null,
+        beneficiaryRecord: json.beneficiaryRecord ?? null,
+      },
+      error: null,
+    };
+  } catch (err) {
+    if (
+      err instanceof ApiClientError &&
+      err.status !== 0 &&
+      err.status !== 503 &&
+      err.status !== 404
+    ) {
       return {
-        data: {
-          profile: json.profile,
-          providerRecord: json.providerRecord ?? null,
-          beneficiaryRecord: json.beneficiaryRecord ?? null,
-        },
-        error: null,
+        error: toErrorMessage(err, 'Unable to complete your registration.'),
+        fieldErrors: err.fieldErrors,
       };
     }
-
-    if (response.status !== 503 && response.status !== 404) {
-      const errBody = (await response.json().catch(() => null)) as {
-        error?: string;
-        fieldErrors?: FieldErrorMap;
-      } | null;
-      return {
-        error: errBody?.error ?? 'Unable to complete your registration.',
-        fieldErrors: errBody?.fieldErrors,
-      };
-    }
-  } catch {
     // Fall back to RLS-enforced insert when server service role key is not configured
   }
 

@@ -12,6 +12,7 @@ import {
   type AdminDeliveriesPayload,
 } from '../../services/stage5/stage5Service';
 import type { DeliveryStatus } from '../../types/stage5';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 type AdminDeliveryFilter = 'all' | 'dispatched' | 'out_for_delivery' | 'delivered';
 
@@ -35,7 +36,7 @@ export function AdminDeliveriesView() {
       filter === 'all' ? 'all' : (filter as DeliveryStatus)
     );
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load deliveries.');
+      setError(toErrorMessage(res.error, 'Unable to load deliveries.'));
     } else {
       setPayload(res.data);
     }
@@ -184,7 +185,7 @@ export function AdminDeliveriesView() {
 
         {loading && !payload ? (
           <p className="text-base sm:text-sm text-rw-text-secondary py-6">Loading deliveries…</p>
-        ) : filteredDeliveries.length === 0 ? (
+        ) : error && !payload ? null : filteredDeliveries.length === 0 ? (
           <p className="text-base sm:text-sm text-rw-text-secondary py-6">
             No deliveries found for the current filter.
           </p>

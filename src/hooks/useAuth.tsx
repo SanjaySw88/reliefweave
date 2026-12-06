@@ -17,6 +17,7 @@ import type {
 } from '../types/auth';
 import { fetchVerifiedProfile, signOutUser } from '../services/auth/authService';
 import { getSupabaseClient } from '../services/auth/supabaseClient';
+import { toErrorMessage } from '../utils/errorMessage';
 
 export interface OAuthProfileDefaults {
   fullName: string;
@@ -112,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         providerRecord: null,
         beneficiaryRecord: null,
         accessToken: null,
-        errorMessage: verification.error ?? 'Unable to verify your account.',
+        errorMessage: toErrorMessage(verification.error, 'Unable to verify your account.'),
       });
       return null;
     }

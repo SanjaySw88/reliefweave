@@ -31,6 +31,7 @@ import type {
   ResourceSupplyDemandSummary,
   TransferStatus,
 } from '../../types/stage4';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { formatDateTime } from '../../utils/stage3Formatting';
 
 type ActiveTab = 'allocations' | 'orders';
@@ -143,7 +144,7 @@ export function AdminAllocationsView() {
     ]);
 
     if (allocRes.error || !allocRes.data) {
-      setErrorMessage(allocRes.error ?? 'Unable to load allocation workspace.');
+      setErrorMessage(toErrorMessage(allocRes.error, 'Unable to load allocation workspace.'));
     } else {
       setSupplyDemand(allocRes.data.supplyDemand);
       setAllocations(allocRes.data.allocations);
@@ -165,7 +166,9 @@ export function AdminAllocationsView() {
     }
 
     if (orderRes.error || !orderRes.data) {
-      setErrorMessage((prev) => prev ?? orderRes.error ?? 'Unable to load multi-provider orders.');
+      setErrorMessage(
+        (prev) => prev ?? toErrorMessage(orderRes.error, 'Unable to load multi-provider orders.')
+      );
     } else {
       setOrders(orderRes.data.orders);
     }
@@ -202,7 +205,9 @@ export function AdminAllocationsView() {
     setCalculating(false);
 
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to calculate proportional allocations.');
+      setErrorMessage(
+        toErrorMessage(result.error, 'Unable to calculate proportional allocations.')
+      );
       return;
     }
 
@@ -241,7 +246,9 @@ export function AdminAllocationsView() {
     setBusyAllocId(null);
 
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to confirm allocation and reserve stock.');
+      setErrorMessage(
+        toErrorMessage(result.error, 'Unable to confirm allocation and reserve stock.')
+      );
       return;
     }
 
@@ -271,7 +278,7 @@ export function AdminAllocationsView() {
     setBusyAllocId(null);
 
     if (result.error) {
-      setErrorMessage(result.error);
+      setErrorMessage(toErrorMessage(result.error, 'Unable to cancel pending allocation.'));
       return;
     }
 
@@ -296,7 +303,7 @@ export function AdminAllocationsView() {
     setBusyOrderId(null);
 
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to approve order.');
+      setErrorMessage(toErrorMessage(result.error, 'Unable to approve order.'));
       return;
     }
 
@@ -326,7 +333,7 @@ export function AdminAllocationsView() {
     setBusyOrderId(null);
 
     if (result.error || !result.data) {
-      setErrorMessage(result.error ?? 'Unable to cancel order.');
+      setErrorMessage(toErrorMessage(result.error, 'Unable to cancel order.'));
       return;
     }
 
@@ -444,6 +451,10 @@ export function AdminAllocationsView() {
                 <Loader2 className="h-5 w-5 animate-spin text-rw-accent" aria-hidden="true" />
                 <span>Loading supply and approved demand...</span>
               </div>
+            ) : errorMessage && supplyDemand.length === 0 ? null : supplyDemand.length === 0 ? (
+              <p className="py-6 text-center text-sm text-rw-text-secondary">
+                No active resources or approved supply-demand data found yet.
+              </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm border-collapse">
@@ -551,7 +562,8 @@ export function AdminAllocationsView() {
               </h3>
             </div>
 
-            {pendingAllocations.length === 0 ? (
+            {loading && pendingAllocations.length === 0 ? null : errorMessage &&
+              pendingAllocations.length === 0 ? null : pendingAllocations.length === 0 ? (
               <div className="rounded-xl border border-rw-border bg-rw-surface p-6 text-center text-sm text-rw-text-secondary">
                 No pending calculated allocations. Run a proportional calculation above when approved requests and available stock are present.
               </div>
@@ -837,7 +849,7 @@ export function AdminAllocationsView() {
               <Loader2 className="h-5 w-5 animate-spin text-rw-accent" aria-hidden="true" />
               <span>Loading orders...</span>
             </div>
-          ) : orders.length === 0 ? (
+          ) : errorMessage && orders.length === 0 ? null : orders.length === 0 ? (
             <div className="rounded-xl border border-rw-border bg-rw-surface p-8 text-center text-sm text-rw-text-secondary">
               No multi-provider orders match the current filter. Confirm a pending allocation first to create an order.
             </div>

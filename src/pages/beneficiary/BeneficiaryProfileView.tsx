@@ -6,6 +6,7 @@ import {
   updateBeneficiaryProfile,
 } from '../../services/directory/directoryService';
 import type { BeneficiaryProfileData } from '../../types/directory';
+import { sanitizeFieldErrors, toErrorMessage } from '../../utils/errorMessage';
 import {
   beneficiaryProfileUpdateSchema,
   extractDirectoryFieldErrors,
@@ -59,7 +60,7 @@ export function BeneficiaryProfileView() {
     setError(null);
     const res = await fetchBeneficiaryProfile(accessToken);
     if (res.error || !res.data?.profile) {
-      setError(res.error ?? 'Unable to load your profile details.');
+      setError(toErrorMessage(res.error, 'Unable to load your profile details.'));
     } else {
       hydrateForm(res.data.profile);
     }
@@ -89,10 +90,11 @@ export function BeneficiaryProfileView() {
     setSaving(true);
     const res = await updateBeneficiaryProfile(accessToken, parsed.data);
     if (res.error || !res.data?.profile) {
-      if (res.fieldErrors) {
-        setFieldErrors(res.fieldErrors);
+      const safeFields = sanitizeFieldErrors(res.fieldErrors);
+      if (safeFields) {
+        setFieldErrors(safeFields);
       }
-      setError(res.error ?? 'Unable to save your profile changes.');
+      setError(toErrorMessage(res.error, 'Unable to save your profile changes.'));
     } else {
       hydrateForm(res.data.profile);
       setSuccessMessage(res.data.message ?? 'Profile updated successfully.');
@@ -163,7 +165,7 @@ export function BeneficiaryProfileView() {
           <p className="text-base sm:text-sm text-rw-text-secondary py-6">
             Loading your profile…
           </p>
-        ) : !profile ? (
+        ) : error && !profile ? null : !profile ? (
           <div className="rounded-lg border border-rw-border bg-rw-bg p-8 text-center space-y-2">
             <UserCircle className="h-8 w-8 mx-auto text-rw-text-secondary/70" aria-hidden="true" />
             <p className="font-medium text-rw-text">Profile details are currently unavailable.</p>

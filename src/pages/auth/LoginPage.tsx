@@ -12,6 +12,7 @@ import {
   isStaticOnlyHost,
   type BackendConnectionStatus,
 } from '../../utils/hosting';
+import { toErrorMessage } from '../../utils/errorMessage';
 import { getDashboardPathForRole, ROLE_CARDS } from '../../utils/roles';
 import { AuthLayout } from './AuthLayout';
 
@@ -36,7 +37,9 @@ export function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [formMode, setFormMode] = useState<AuthFormMode>('signin');
   const [bannerError, setBannerError] = useState<string | null>(
-    locationState?.authError ?? null
+    locationState?.authError
+      ? toErrorMessage(locationState.authError, 'Unable to complete sign-in.')
+      : null
   );
   const [backendStatus, setBackendStatus] = useState<BackendConnectionStatus | null>(() =>
     isStaticOnlyHost()

@@ -9,6 +9,7 @@ import {
 } from '../../components/deliveries/DeliveryProgressBar';
 import { fetchBeneficiaryDeliveries } from '../../services/stage5/stage5Service';
 import type { DeliveryView, ReadyForDispatchOrderView } from '../../types/stage5';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 export function BeneficiaryDeliveriesView() {
   const { state } = useAuth();
@@ -26,7 +27,7 @@ export function BeneficiaryDeliveriesView() {
     setError(null);
     const res = await fetchBeneficiaryDeliveries(accessToken);
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load your assigned supplies and deliveries.');
+      setError(toErrorMessage(res.error, 'Unable to load your assigned supplies and deliveries.'));
     } else {
       setDeliveries(res.data.deliveries);
       setPendingOrders(res.data.pendingOrders);
@@ -106,7 +107,7 @@ export function BeneficiaryDeliveriesView() {
 
         {loading && deliveries.length === 0 ? (
           <p className="text-sm text-rw-text-secondary py-6">Loading your deliveries…</p>
-        ) : deliveries.length === 0 ? (
+        ) : error && deliveries.length === 0 ? null : deliveries.length === 0 ? (
           <p className="text-sm text-rw-text-secondary py-6">
             No deliveries have been dispatched yet. Once your allocated order is ready and dispatched
             by the lead provider, full tracking will appear here.

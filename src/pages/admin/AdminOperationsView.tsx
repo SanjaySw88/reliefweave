@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { formatDateTime } from '../../components/deliveries/DeliveryProgressBar';
 import { fetchAdminOperations } from '../../services/directory/directoryService';
 import type { AdminOperationsPayload } from '../../types/directory';
+import { toErrorMessage } from '../../utils/errorMessage';
 
 function formatStatusLabel(raw: string): string {
   return raw
@@ -46,7 +47,7 @@ export function AdminOperationsView() {
     setError(null);
     const res = await fetchAdminOperations(accessToken);
     if (res.error || !res.data) {
-      setError(res.error ?? 'Unable to load live operations summary.');
+      setError(toErrorMessage(res.error, 'Unable to load live operations summary.'));
     } else {
       setData(res.data);
     }
@@ -182,7 +183,7 @@ export function AdminOperationsView() {
         ) : null}
       </section>
 
-      {isEmpty && (
+      {!loading && !error && (isEmpty || !data) && (
         <section className="rounded-xl border border-rw-border bg-rw-surface p-8 text-center space-y-2">
           <ClipboardList className="h-8 w-8 mx-auto text-rw-text-secondary/70" aria-hidden="true" />
           <p className="font-medium text-rw-text">No active operational records yet.</p>
