@@ -5,7 +5,7 @@ import type {
   AdminBeneficiariesPayload,
   AdminBeneficiaryRow,
   VerificationStatus,
-} from '../../../src/types/directory.ts';
+} from '../../../../types/directory.ts';
 
 interface BeneficiaryDbRow {
   id: string;

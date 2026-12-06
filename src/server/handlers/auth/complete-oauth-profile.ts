@@ -3,7 +3,7 @@ import { extractBearerToken, getSupabaseAdminClient } from '../_lib/supabaseAdmi
 import {
   completeOAuthProfileSchema,
   extractFieldErrors,
-} from '../../src/utils/registrationValidation.ts';
+} from '../../../utils/registrationValidation.ts';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   res.setHeader('Cache-Control', 'no-store');

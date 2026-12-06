@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
 import { authenticateApiRequest } from '../_lib/authGuard.ts';
-import { extractFieldErrors } from '../../src/utils/registrationValidation.ts';
-import { addStockSchema } from '../../src/utils/stage3Validation.ts';
+import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
+import { addStockSchema } from '../../../utils/stage3Validation.ts';
 
 interface ProviderIdRow {
   id: string;

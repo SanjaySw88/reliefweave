@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
 import { authenticateApiRequest, readQueryString } from '../_lib/authGuard.ts';
-import { extractFieldErrors } from '../../src/utils/registrationValidation.ts';
-import { reliefRequestSubmissionSchema } from '../../src/utils/stage3Validation.ts';
+import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
+import { reliefRequestSubmissionSchema } from '../../../utils/stage3Validation.ts';
 
 interface BeneficiaryIdRow {
   id: string;

@@ -6,7 +6,7 @@ import type {
   AdminProvidersPayload,
   ProviderAvailabilityStatus,
   VerificationStatus,
-} from '../../../src/types/directory.ts';
+} from '../../../../types/directory.ts';
 
 interface ProviderDbRow {
   id: string;

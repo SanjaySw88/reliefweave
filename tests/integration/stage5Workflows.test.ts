@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import type { ApiResponse } from '../../api/_lib/http';
-import { handleProviderDeliveries } from '../../api/provider/deliveries';
-import { handleBeneficiaryDeliveries } from '../../api/beneficiary/deliveries';
-import { handleAdminDeliveries } from '../../api/admin/deliveries';
-import { handleNotifications } from '../../api/notifications/index';
-import { handleAdminAnalytics } from '../../api/admin/analytics';
+import type { ApiResponse } from '../../src/server/handlers/_lib/http';
+import { handleProviderDeliveries } from '../../src/server/handlers/provider/deliveries';
+import { handleBeneficiaryDeliveries } from '../../src/server/handlers/beneficiary/deliveries';
+import { handleAdminDeliveries } from '../../src/server/handlers/admin/deliveries';
+import { handleNotifications } from '../../src/server/handlers/notifications/index';
+import { handleAdminAnalytics } from '../../src/server/handlers/admin/analytics';
 
 const USER_ADMIN = '10000000-0000-4000-8000-000000000020';
 const USER_LEAD = '10000000-0000-4000-8000-000000000021';

@@ -4,8 +4,8 @@ import { authenticateApiRequest } from '../../_lib/authGuard.ts';
 import {
   beneficiaryVerificationUpdateSchema,
   extractDirectoryFieldErrors,
-} from '../../../src/utils/profileValidation.ts';
-import type { VerificationStatus } from '../../../src/types/directory.ts';
+} from '../../../../utils/profileValidation.ts';
+import type { VerificationStatus } from '../../../../types/directory.ts';
 
 interface ExistingBeneficiaryRow {
   id: string;

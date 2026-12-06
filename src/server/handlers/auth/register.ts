@@ -3,7 +3,7 @@ import { getSupabaseAdminClient } from '../_lib/supabaseAdmin.ts';
 import {
   extractFieldErrors,
   registrationSchema,
-} from '../../src/utils/registrationValidation.ts';
+} from '../../../utils/registrationValidation.ts';
 
 function resolveEmailRedirectUrl(): string | undefined {
   const appUrl = (process.env.APP_URL || '').trim();

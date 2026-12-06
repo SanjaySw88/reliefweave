@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
 import { authenticateApiRequest, readQueryString } from '../_lib/authGuard.ts';
-import { extractFieldErrors } from '../../src/utils/registrationValidation.ts';
-import { approveOrderSchema, cancelOrderSchema } from '../../src/utils/stage4Validation.ts';
+import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
+import { approveOrderSchema, cancelOrderSchema } from '../../../utils/stage4Validation.ts';
 
 interface RawOrderRow {
   id: string;

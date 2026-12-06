@@ -7,11 +7,11 @@ import {
   type RawDeliveryRow,
   type RawOrderRow,
 } from '../_lib/deliveryHydration.ts';
-import { extractFieldErrors } from '../../src/utils/registrationValidation.ts';
+import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
 import {
   createDeliverySchema,
   updateDeliveryStatusSchema,
-} from '../../src/utils/stage5Validation.ts';
+} from '../../../utils/stage5Validation.ts';
 
 interface ProviderIdRow {
   id: string;

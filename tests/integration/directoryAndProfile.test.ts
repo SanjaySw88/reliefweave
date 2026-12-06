@@ -1,14 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import type { ApiResponse } from '../../api/_lib/http';
-import { handleAdminBeneficiaries } from '../../api/admin/beneficiaries/index';
-import { handleAdminBeneficiaryUpdate } from '../../api/admin/beneficiaries/update';
-import { handleAdminProviders } from '../../api/admin/providers/index';
-import { handleAdminProviderUpdate } from '../../api/admin/providers/update';
-import { handleAdminInventory } from '../../api/admin/inventory';
-import { handleAdminOperations } from '../../api/admin/operations';
-import { handleAdminAnalytics } from '../../api/admin/analytics';
-import { handleBeneficiaryProfile } from '../../api/beneficiary/profile';
+import type { ApiResponse } from '../../src/server/handlers/_lib/http';
+import { handleAdminBeneficiaries } from '../../src/server/handlers/admin/beneficiaries/index';
+import { handleAdminBeneficiaryUpdate } from '../../src/server/handlers/admin/beneficiaries/update';
+import { handleAdminProviders } from '../../src/server/handlers/admin/providers/index';
+import { handleAdminProviderUpdate } from '../../src/server/handlers/admin/providers/update';
+import { handleAdminInventory } from '../../src/server/handlers/admin/inventory';
+import { handleAdminOperations } from '../../src/server/handlers/admin/operations';
+import { handleAdminAnalytics } from '../../src/server/handlers/admin/analytics';
+import { handleBeneficiaryProfile } from '../../src/server/handlers/beneficiary/profile';
 
 const USER_ADMIN = '10000000-0000-4000-8000-000000000040';
 const USER_PROVIDER = '10000000-0000-4000-8000-000000000041';

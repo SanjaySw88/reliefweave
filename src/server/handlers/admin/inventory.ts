@@ -5,7 +5,7 @@ import type {
   AdminInventoryPayload,
   AdminInventoryResourceTotal,
   AdminInventoryRow,
-} from '../../src/types/directory.ts';
+} from '../../../types/directory.ts';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

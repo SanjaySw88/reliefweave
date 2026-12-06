@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { ApiRequest, ApiResponse } from '../../api/_lib/http';
-import healthHandler from '../../api/health';
-import registerHandler from '../../api/auth/register';
-import meHandler from '../../api/auth/me';
-import verifyRoleHandler from '../../api/auth/verify-role';
-import completeOAuthProfileHandler from '../../api/auth/complete-oauth-profile';
+import type { ApiRequest, ApiResponse } from '../../src/server/handlers/_lib/http';
+import healthHandler from '../../src/server/handlers/health';
+import registerHandler from '../../src/server/handlers/auth/register';
+import meHandler from '../../src/server/handlers/auth/me';
+import verifyRoleHandler from '../../src/server/handlers/auth/verify-role';
+import completeOAuthProfileHandler from '../../src/server/handlers/auth/complete-oauth-profile';
+import catchAllHandler from '../../api/[...route]';
+import { API_ROUTE_HANDLERS } from '../../src/server/router';
 
 interface MockResponseState {
   statusCode: number;
@@ -168,5 +170,82 @@ describe('Serverless API route handlers (Stages 1 & 2)', () => {
     await completeOAuthProfileHandler(req, res);
 
     expect(state.statusCode).toBe(403);
+  });
+});
+
+describe('Consolidated catch-all api/[...route].ts router', () => {
+  it('registers all 25 API endpoint routes', () => {
+    expect(Object.keys(API_ROUTE_HANDLERS)).toHaveLength(25);
+  });
+
+  it('routes GET /api/health to the health handler', async () => {
+    const req: ApiRequest = {
+      method: 'GET',
+      url: '/api/health',
+      headers: {},
+    };
+    const { res, state } = createMockResponse();
+
+    await catchAllHandler(req, res);
+
+    expect(state.statusCode).toBe(200);
+    expect(state.body).toMatchObject({ ok: true, service: 'reliefweave-api' });
+  });
+
+  it('preserves 401 bearer-token guard on nested routes via URL and via query.route', async () => {
+    const reqByUrl: ApiRequest = {
+      method: 'POST',
+      url: '/api/admin/beneficiaries/update?from=test',
+      headers: {},
+      body: { beneficiaryId: '00000000-0000-4000-8000-000000000001', verificationStatus: 'verified' },
+    };
+    const resByUrl = createMockResponse();
+    await catchAllHandler(reqByUrl, resByUrl.res);
+    expect(resByUrl.state.statusCode).toBe(401);
+
+    const reqByQuery: ApiRequest = {
+      method: 'POST',
+      url: '/api/[...route]',
+      query: { route: ['admin', 'beneficiaries', 'update'] },
+      headers: {},
+      body: { beneficiaryId: '00000000-0000-4000-8000-000000000001', verificationStatus: 'verified' },
+    };
+    const resByQuery = createMockResponse();
+    await catchAllHandler(reqByQuery, resByQuery.res);
+    expect(resByQuery.state.statusCode).toBe(401);
+  });
+
+  it('preserves 403 admin-role rejection on POST /api/auth/register through catch-all', async () => {
+    const req: ApiRequest = {
+      method: 'POST',
+      url: '/api/auth/register',
+      headers: {},
+      body: {
+        role: 'admin',
+        fullName: 'Unauthorized Admin',
+        email: 'admin-attempt@example.org',
+        password: 'StrongPassword123!',
+        phone: '+15551234567',
+      },
+    };
+    const { res, state } = createMockResponse();
+
+    await catchAllHandler(req, res);
+
+    expect(state.statusCode).toBe(403);
+  });
+
+  it('returns 404 for unknown API paths', async () => {
+    const req: ApiRequest = {
+      method: 'GET',
+      url: '/api/does-not-exist',
+      headers: {},
+    };
+    const { res, state } = createMockResponse();
+
+    await catchAllHandler(req, res);
+
+    expect(state.statusCode).toBe(404);
+    expect(state.body).toEqual({ error: 'API route not found.' });
   });
 });

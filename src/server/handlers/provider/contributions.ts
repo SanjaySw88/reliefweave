@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
 import { authenticateApiRequest } from '../_lib/authGuard.ts';
-import { extractFieldErrors } from '../../src/utils/registrationValidation.ts';
+import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
 import {
   confirmHandoverSchema,
   confirmReceiptSchema,
-} from '../../src/utils/stage4Validation.ts';
+} from '../../../utils/stage4Validation.ts';
 
 interface ProviderIdRow {
   id: string;

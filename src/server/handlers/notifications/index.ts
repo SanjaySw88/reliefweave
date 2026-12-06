@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
 import { authenticateApiRequest } from '../_lib/authGuard.ts';
-import { extractFieldErrors } from '../../src/utils/registrationValidation.ts';
-import { markNotificationReadSchema } from '../../src/utils/stage5Validation.ts';
-import type { NotificationItemView } from '../../src/types/stage5.ts';
+import { extractFieldErrors } from '../../../utils/registrationValidation.ts';
+import { markNotificationReadSchema } from '../../../utils/stage5Validation.ts';
+import type { NotificationItemView } from '../../../types/stage5.ts';
 
 export async function handleNotifications(
   req: ApiRequest,

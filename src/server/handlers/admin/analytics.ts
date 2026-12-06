@@ -6,11 +6,11 @@ import type {
   AnalyticsAuditEntry,
   AnalyticsProviderPerformance,
   AnalyticsResourceBreakdown,
-} from '../../src/types/stage5.ts';
+} from '../../../types/stage5.ts';
 import {
   computeAverageDeliveryHours,
   computePercentage,
-} from '../../src/utils/stage5Validation.ts';
+} from '../../../utils/stage5Validation.ts';
 
 interface RequestRow {
   id: string;

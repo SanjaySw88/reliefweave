@@ -6,7 +6,7 @@ import type {
   DeliveryView,
   ReadyForDispatchOrderView,
   Stage5OrderStatus,
-} from '../../src/types/stage5.ts';
+} from '../../../types/stage5.ts';
 
 export interface RawDeliveryRow {
   id: string;

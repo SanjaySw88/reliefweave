@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiRequest, ApiResponse } from '../_lib/http.ts';
 import { authenticateApiRequest } from '../_lib/authGuard.ts';
-import type { AdminOperationsPayload, StatusCountItem } from '../../src/types/directory.ts';
+import type { AdminOperationsPayload, StatusCountItem } from '../../../types/directory.ts';
 
 interface RequestStatusRow {
   id: string;

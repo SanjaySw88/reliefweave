@@ -4,11 +4,11 @@ import { authenticateApiRequest } from '../../_lib/authGuard.ts';
 import {
   extractDirectoryFieldErrors,
   providerStatusUpdateSchema,
-} from '../../../src/utils/profileValidation.ts';
+} from '../../../../utils/profileValidation.ts';
 import type {
   ProviderAvailabilityStatus,
   VerificationStatus,
-} from '../../../src/types/directory.ts';
+} from '../../../../types/directory.ts';
 
 interface ExistingProviderRow {
   id: string;

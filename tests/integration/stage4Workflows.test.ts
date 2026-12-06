@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import type { ApiResponse } from '../../api/_lib/http';
-import { handleAdminAllocations } from '../../api/admin/allocations';
-import { handleAdminOrders } from '../../api/admin/orders';
-import { handleProviderContributions } from '../../api/provider/contributions';
+import type { ApiResponse } from '../../src/server/handlers/_lib/http';
+import { handleAdminAllocations } from '../../src/server/handlers/admin/allocations';
+import { handleAdminOrders } from '../../src/server/handlers/admin/orders';
+import { handleProviderContributions } from '../../src/server/handlers/provider/contributions';
 
 const USER_ADMIN = '10000000-0000-4000-8000-000000000010';
 const USER_PRV_A = '10000000-0000-4000-8000-000000000011';

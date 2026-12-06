@@ -1,5 +1,7 @@
 export interface ApiRequest {
   method?: string;
+  url?: string;
+  originalUrl?: string;
   headers: Record<string, string | string[] | undefined>;
   body?: unknown;
   query?: Record<string, string | string[] | undefined>;

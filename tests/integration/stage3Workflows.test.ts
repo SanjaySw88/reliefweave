@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import type { ApiRequest, ApiResponse } from '../../api/_lib/http';
-import { handleBeneficiaryRequests } from '../../api/beneficiary/requests';
-import { handleProviderInventory } from '../../api/provider/inventory';
-import { handleAdminRequests } from '../../api/admin/requests';
-import { handleAdminRequestReview } from '../../api/admin/request-review';
+import type { ApiRequest, ApiResponse } from '../../src/server/handlers/_lib/http';
+import { handleBeneficiaryRequests } from '../../src/server/handlers/beneficiary/requests';
+import { handleProviderInventory } from '../../src/server/handlers/provider/inventory';
+import { handleAdminRequests } from '../../src/server/handlers/admin/requests';
+import { handleAdminRequestReview } from '../../src/server/handlers/admin/request-review';
 
 const USER_BEN_1 = '10000000-0000-4000-8000-000000000001';
 const USER_BEN_2 = '10000000-0000-4000-8000-000000000002';
